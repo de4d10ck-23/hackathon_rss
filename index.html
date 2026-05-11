@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Queens Link Feed</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #f0f2f5; }
+        .post-card { 
+            background: white; 
+            border-radius: 8px; 
+            max-width: 550px; 
+            margin: 20px auto; 
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+            border: none;
+        }
+        .post-body { 
+            /* THIS IS THE CRITICAL PART FOR FORMATTING */
+            white-space: pre-wrap; 
+            font-family: Arial, sans-serif;
+            font-size: 15px;
+            color: #1c1e21;
+            padding: 16px;
+        }
+
+        .post-body {
+    white-space: pre-wrap; /* This keeps the spacing and emojis exactly like the original */
+    font-size: 16px;
+    line-height: 1.6;
+}
+        .post-img { width: 100%; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; }
+        .loading-text { text-align: center; margin-top: 50px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="text-center mt-4">
+        <button id="loadBtn" class="btn btn-primary" onclick="getFeed()">Update Local Feed</button>
+    </div>
+    
+    <div id="status" class="loading-text" style="display:none;">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p>Expanding posts and capturing images...</p>
+    </div>
+
+    <div id="feed"></div>
+</div>
+
+<script>
+    async function getFeed() {
+        const feed = document.getElementById('feed');
+        const status = document.getElementById('status');
+        const btn = document.getElementById('loadBtn');
+
+        feed.innerHTML = '';
+        status.style.display = 'block';
+        btn.disabled = true;
+
+        try {
+            const res = await fetch('/api/scrape');
+            const data = await res.json();
+
+            data.forEach(post => {
+                const card = document.createElement('div');
+                card.className = 'card post-card';
+                card.innerHTML = `
+                    <div class="post-body">${post.content}</div>
+                    ${post.image ? `<img src="${post.image}" class="post-img">` : ''}
+                    <div class="p-2 text-muted small border-top">See less</div>
+                `;
+                feed.appendChild(card);
+            });
+        } catch (e) {
+            alert("Error connecting to Node.js server.");
+        } finally {
+            status.style.display = 'none';
+            btn.disabled = false;
+        }
+    }
+</script>
+
+</body>
+</html>
